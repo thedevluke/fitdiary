@@ -33,6 +33,7 @@
 <ul>
 <li>Se ti abboni, il pagamento è gestito interamente da <strong>Google Play</strong>: non riceviamo né conserviamo i dati della tua carta o del tuo metodo di pagamento.</li>
 <li>L'app riceve da Google Play lo stato dell'abbonamento (attivo, in prova, in attesa) e un codice dell'acquisto. All'acquisto viene associato un <strong>identificativo anonimo</strong> del tuo account FitDiario, ottenuto con una funzione crittografica, per collegare l'abbonamento al tuo account.</li>
+<li>Per far valere l'abbonamento su tutti i tuoi telefoni e impedire che venga usato da altri account, il nostro server verifica l'acquisto direttamente con Google Play e salva: <strong>identificativo del tuo account, codice dell'acquisto, piano scelto, stato e data di scadenza</strong> dell'abbonamento. Questi dati sono conservati su Google Cloud (Cloud Functions e Cloud Firestore) in un data center nell'Unione europea (Belgio).</li>
 </ul>
 <h3>Dati del diario (solo sul tuo telefono)</h3>
 <p>Nome, sesso, età, altezza, peso e obiettivi, alimenti e bevande registrati, attività fisica, acqua, pesate, preferenze della dieta e orari dei promemoria sono salvati <strong>solo nella memoria del tuo dispositivo</strong>. Non vengono inviati ai nostri server né a terzi. Alcuni di questi dati riguardano la salute: proprio per questo non li raccogliamo. Restano sotto il tuo controllo e li cancelli quando vuoi dall'app (Profilo → Cancella tutti i dati) o disinstallandola.</p>
@@ -55,7 +56,7 @@
 <div class="card">
 <h2>4. Chi tratta i dati per nostro conto</h2>
 <ul>
-<li><strong>Google Ireland Limited</strong>: Firebase Authentication, per la gestione degli account, in qualità di responsabile del trattamento.</li>
+<li><strong>Google Ireland Limited</strong>: Firebase Authentication, per la gestione degli account, e Google Cloud (Cloud Functions e Cloud Firestore), per la verifica e la conservazione dello stato dell'abbonamento, in qualità di responsabile del trattamento.</li>
 <li><strong>Google Play</strong> (Google Ireland Limited): per i pagamenti e gli abbonamenti, secondo le proprie condizioni e la <a href="https://policies.google.com/privacy?hl=it" rel="noopener">privacy policy di Google</a>.</li>
 </ul>
 <p>Google può trattare i dati anche fuori dall'Unione europea, in particolare negli Stati Uniti. In tal caso il trasferimento avviene in base al Data Privacy Framework UE-USA e alle clausole contrattuali tipo approvate dalla Commissione europea.</p>
@@ -65,7 +66,8 @@
 <h2>5. Per quanto tempo li conserviamo</h2>
 <ul>
 <li><strong>Account</strong>: finché non lo elimini. Puoi farlo in qualsiasi momento: i dati dell'account vengono cancellati subito.</li>
-<li><strong>Dati degli acquisti</strong>: Google li conserva per i tempi previsti dalle leggi fiscali e contabili.</li>
+<li><strong>Stato dell'abbonamento sul nostro server</strong>: finché hai l'account; viene cancellato automaticamente quando lo elimini.</li>
+<li><strong>Dati degli acquisti su Google Play</strong>: Google li conserva per i tempi previsti dalle leggi fiscali e contabili.</li>
 <li><strong>Dati del diario</strong>: restano sul tuo telefono finché non li cancelli o disinstalli l'app.</li>
 </ul>
 </div>
