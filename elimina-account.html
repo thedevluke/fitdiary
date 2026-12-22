@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elimina il tuo account · FitDiario</title>
+<meta name="description" content="Come eliminare l'account FitDiario e i dati collegati.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><a href="./"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.05 8.05a7.007 7.007 0 0 0-.02 9.88c1.47-3.4 4.09-6.24 7.36-7.93A15.952 15.952 0 0 0 8.56 20.1c2.6 1.23 5.8.78 7.95-1.37C19.99 15.25 20 5 20 5S9.75 5.01 6.05 8.05z"/></svg></div></a><div><h1>Elimina il tuo account</h1><p>FitDiario · App per Android</p></div></div></header>
+<main><div class="wrap">
+<div class="card">
+<p>Questa pagina spiega come eliminare il tuo account dell'app <strong>FitDiario</strong> (sviluppatore: Luca Nardi) e quali dati vengono cancellati.</p>
+</div>
+
+<div class="card">
+<h2>Dall'app (il modo più rapido)</h2>
+<ol>
+<li>Apri FitDiario e tocca il tuo avatar in alto a destra per aprire il <strong>Profilo</strong>.</li>
+<li>Nella sezione <strong>Account</strong> tocca <strong>Elimina account</strong>.</li>
+<li>Inserisci la password e conferma.</li>
+</ol>
+<p>L'account viene eliminato subito, insieme a tutti i dati del diario salvati su quel telefono.</p>
+</div>
+
+<div class="card">
+<h2>Da questa pagina</h2>
+<p>Se non hai più l'app, puoi eliminare l'account qui con la tua email e password.</p>
+<form id="del" novalidate>
+<div><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+<div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+<label class="check"><input id="ok" type="checkbox"> Ho capito che l'eliminazione è definitiva e non si può annullare.</label>
+<div id="msg" role="status" aria-live="polite"></div>
+<button class="danger" id="go" type="submit">Elimina definitivamente l'account</button>
+<button class="link" id="forgot" type="button">Ho dimenticato la password</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Via email</h2>
+<p>In alternativa scrivi a <a href="mailto:help.fitdiary@gmail.com?subject=Eliminazione%20account%20FitDiario">help.fitdiary@gmail.com</a> dall'indirizzo email del tuo account, con oggetto "Eliminazione account FitDiario". Elimineremo l'account entro 30 giorni e ti confermeremo l'avvenuta cancellazione.</p>
+</div>
+
+<div class="card">
+<h2>Cosa viene eliminato e cosa no</h2>
+<table>
+<tr><th>Dato</th><th>Cosa succede</th></tr>
+<tr><td>Email, password e identificativo dell'account</td><td>Eliminati subito e in modo definitivo</td></tr>
+<tr><td>Diario, peso, attività e preferenze</td><td>Sono salvati solo sul telefono: vengono cancellati se elimini l'account dall'app. Se lo elimini da qui o via email restano sul telefono finché non usi "Cancella tutti i dati" nel Profilo o disinstalli l'app.</td></tr>
+<tr><td>Storico degli acquisti su Google Play</td><td>Conservato da Google per i tempi previsti dalle leggi fiscali e contabili</td></tr>
+</table>
+<div class="box warn"><strong>Abbonamento Premium:</strong> eliminare l'account non annulla l'abbonamento. Disdicilo da Google Play → Profilo → Pagamenti e abbonamenti → Abbonamenti, oppure da <a href="https://play.google.com/store/account/subscriptions" rel="noopener">play.google.com/store/account/subscriptions</a>.</div>
+<p class="muted">Per maggiori dettagli leggi l'<a href="privacy.html">informativa sulla privacy</a>.</p>
+</div>
+
+<script>
+(() => {
+  const KEY = "AIzaSyAQVRy1F8ciAJyJHxyjdZ1gO7I3SFZNGt4";
+  const $ = (id) => document.getElementById(id);
+  const msg = (text, kind) => { $("msg").innerHTML = text ? `<div class="box ${kind}">${text}</div>` : ""; };
+  const errors = {
+    INVALID_LOGIN_CREDENTIALS: "Email o password non corretti.",
+    INVALID_PASSWORD: "Email o password non corretti.",
+    EMAIL_NOT_FOUND: "Email o password non corretti.",
+    INVALID_EMAIL: "L'indirizzo email non è valido.",
+    USER_DISABLED: "Questo account è stato disattivato. Scrivici via email.",
+    TOO_MANY_ATTEMPTS_TRY_LATER: "Troppi tentativi. Riprova tra qualche minuto.",
+  };
+  async function call(method, body) {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${KEY}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(String(d.error.message || "").split(" ")[0]);
+    return d;
+  }
+  const text = (e) => errors[e.message] || "Si è verificato un errore. Controlla la connessione e riprova.";
+  $("del").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const email = $("email").value.trim(), password = $("pw").value;
+    if (!email || !password) return msg("Inserisci email e password.", "warn");
+    if (!$("ok").checked) return msg("Conferma di aver capito che l'eliminazione è definitiva.", "warn");
+    $("go").disabled = true; msg("");
+    try {
+      const { idToken } = await call("signInWithPassword", { email, password, returnSecureToken: true });
+      await call("delete", { idToken });
+      $("del").reset();
+      msg("Il tuo account FitDiario è stato eliminato. Ricorda di disdire l'eventuale abbonamento da Google Play.", "ok");
+    } catch (e) { msg(text(e), "warn"); }
+    finally { $("go").disabled = false; }
+  });
+  $("forgot").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) return msg("Scrivi prima la tua email qui sopra.", "warn");
+    try {
+      await call("sendOobCode", { requestType: "PASSWORD_RESET", email });
+      msg(`Se esiste un account con ${email.replace(/[<>&]/g, "")} riceverai un'email per scegliere una nuova password.`, "ok");
+    } catch (e) { msg(text(e), "warn"); }
+  });
+})();
+</script>
+</div></main>
+<footer><div class="wrap"><a href="./">FitDiario</a> · <a href="privacy.html">Privacy policy</a> · <a href="elimina-account.html">Elimina account</a><br>Titolare: Luca Nardi · <a href="mailto:help.fitdiary@gmail.com">help.fitdiary@gmail.com</a></div></footer>
+</body>
+</html>
